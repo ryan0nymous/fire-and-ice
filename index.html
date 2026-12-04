@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fire &amp; Ice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+  <!-- Level select -->
+  <section id="menu" class="screen">
+    <header class="menu-head">
+      <h1 class="logo"><span class="fire">Fire</span> <span class="amp">&amp;</span> <span class="ice">Ice</span></h1>
+      <p class="tagline">Put out every flame. Ice is your only tool.</p>
+    </header>
+    <h2 class="section-title">Adventure</h2>
+    <div id="builtin-levels" class="level-grid"></div>
+    <h2 class="section-title">My Levels</h2>
+    <div id="custom-levels" class="level-grid"></div>
+    <footer class="menu-foot">
+      <span><kbd>←</kbd><kbd>→</kbd> walk / turn</span>
+      <span><kbd>Space</kbd> ice magic</span>
+      <span><kbd>Z</kbd> undo</span>
+      <span><kbd>R</kbd> restart</span>
+      <span><kbd>Esc</kbd> menu</span>
+      <span>Gamepads work too</span>
+    </footer>
+  </section>
+
+  <!-- Gameplay -->
+  <section id="play" class="screen hidden">
+    <div class="hud">
+      <button id="btn-menu" class="btn ghost" title="Back to levels (Esc)">&larr; Levels</button>
+      <div class="hud-title">
+        <div id="level-name"></div>
+        <div id="level-stats"></div>
+      </div>
+      <div class="hud-buttons">
+        <button id="btn-undo" class="btn" title="Undo (Z)">Undo</button>
+        <button id="btn-restart" class="btn" title="Restart (R)">Restart</button>
+        <button id="btn-solve" class="btn" title="Watch the shortest solution">Show me</button>
+        <button id="btn-sound" class="btn ghost" title="Sound on/off (M)">Sound: on</button>
+      </div>
+    </div>
+    <div id="stage" class="stage">
+      <canvas id="game-canvas"></canvas>
+      <div id="hint" class="hint hidden"></div>
+      <div id="overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <h2 id="overlay-title"></h2>
+          <p id="overlay-text"></p>
+          <div id="overlay-buttons" class="overlay-buttons"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editor -->
+  <section id="editor" class="screen hidden">
+    <div class="hud">
+      <button id="ed-back" class="btn ghost">&larr; Levels</button>
+      <input id="ed-name" class="ed-name" maxlength="32" placeholder="Level name" spellcheck="false">
+      <div class="hud-buttons">
+        <button id="ed-test" class="btn primary" title="Play this level (T)">Test play</button>
+        <button id="ed-check" class="btn" title="Search for a solution">Check solvable</button>
+        <button id="ed-save" class="btn" title="Save to My Levels (Ctrl+S)">Save</button>
+      </div>
+    </div>
+    <div class="ed-body">
+      <aside class="ed-tools">
+        <div class="tool-group" id="ed-palette">
+          <button class="tool" data-tool="#" title="Wall (1)"><span class="swatch wall"></span>Wall<kbd>1</kbd></button>
+          <button class="tool" data-tool="I" title="Ice (2) — placed without bonds"><span class="swatch ice"></span>Ice<kbd>2</kbd></button>
+          <button class="tool" data-tool="bond" title="Bond (3) — click the left or right half of an ice block to freeze/unfreeze that side"><span class="swatch bond"></span>Bond<kbd>3</kbd></button>
+          <button class="tool" data-tool="F" title="Fire (4)"><span class="swatch fire"></span>Fire<kbd>4</kbd></button>
+          <button class="tool" data-tool="S" title="Stone (5) — heavy: moves one tile per kick, slides on ice, survives fire"><span class="swatch stone"></span>Stone<kbd>5</kbd></button>
+          <button class="tool" data-tool="J" title="Jar (6) — a falling fire lights it"><span class="swatch jar"></span>Jar<kbd>6</kbd></button>
+          <button class="tool" data-tool="B" title="Burning jar (7) — melts ice, deadly to touch"><span class="swatch burning"></span>Burning jar<kbd>7</kbd></button>
+          <button class="tool" data-tool="D" title="Wizard (8) — click him again to turn him around"><span class="swatch wizard"></span>Wizard<kbd>8</kbd></button>
+          <button class="tool" data-tool="." title="Erase (9) — or right-click"><span class="swatch erase"></span>Erase<kbd>9</kbd></button>
+        </div>
+        <div class="tool-group">
+          <label>Width <input id="ed-w" type="number" min="5" max="28" value="14"></label>
+          <label>Height <input id="ed-h" type="number" min="4" max="18" value="9"></label>
+          <label>Theme <select id="ed-theme"></select></label>
+        </div>
+        <div class="tool-group">
+          <button id="ed-clear" class="btn small">Clear room</button>
+          <button id="ed-export" class="btn small">Copy level code</button>
+          <button id="ed-import" class="btn small">Paste level code</button>
+          <button id="ed-delete" class="btn small danger">Delete level</button>
+        </div>
+        <p id="ed-status" class="ed-status"></p>
+      </aside>
+      <div id="ed-stage" class="stage">
+        <canvas id="editor-canvas"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Import / export dialog -->
+  <dialog id="code-dialog">
+    <form method="dialog">
+      <h3 id="code-title">Level code</h3>
+      <textarea id="code-text" rows="12" spellcheck="false"></textarea>
+      <div class="overlay-buttons">
+        <button value="cancel" class="btn ghost">Close</button>
+        <button id="code-ok" value="ok" class="btn primary">Load</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/engine.js?v=2"></script>
+  <script src="js/levels.js?v=2"></script>
+  <script src="js/audio.js?v=2"></script>
+  <script src="js/render.js?v=2"></script>
+  <script src="js/main.js?v=2"></script>
+</body>
+</html>

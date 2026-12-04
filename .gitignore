@@ -1,0 +1,23 @@
+# Data decoded from your own ROM stays private and out of the project
+tools/rom/original-levels.json
+*.nes
+*.lua
+*.bak
+
+# Never commit
+.claude/
+CLAUDE.md
+.env*
+node_modules/
+dist/
+build/
+__pycache__/
+.pytest_cache/
+*.bak
+*.log
+.DS_Store
+Thumbs.db
+
+# Kept private
+tools/rom/
+docs/original-mechanics.md
